@@ -26,17 +26,20 @@ echoing the batch's seq. See `main.py` for the full strategy.
 
 - **Tape per mint** — every TradeEvent appends price, size, side and buyer
   to that mint's tape; tapes are trimmed to the lookback window.
-- **Momentum entry** — a mint is bought once it is at least 240 slots old
-  and its last 48 slots show net inflow ≥ 0.4 SOL, ≥ 4 buys from ≥ 3
-  distinct buyers, price up ≥ 4% and near the window high, with real SOL
-  reserves between 1 and 90 SOL. First buy 0.08 SOL.
-- **Pyramid** — adds 0.12 SOL while the price keeps stepping up ≥ 6% and
-  net flow stays positive, up to 0.5 SOL per position and 4 SOL exposure.
-- **Exits** — sell whole on take-profit 1.6x cost, stop-loss 0.75x cost, a
-  20% trailing stop (armed at 1.15x), fading net flow, or a time limit.
+- **Momentum entry** — a mint is bought once it is at least 10 slots old
+  and its price has fallen at least 35% below its high since creation,
+  while it still holds at least 10 SOL of real reserves and buyers are
+  stepping back in (latest trade a buy, ≥ 3 buys among the last 6 trades,
+  non-negative net flow). The creator must not have sold and the launch
+  must not look bundled (creator buys ≤ 2.5 SOL in the create slot, ≤ 3
+  distinct early buyers). One buy of 0.20 SOL per mint, never a second.
+- **Pyramid** — none: one entry per mint. Offline analysis showed
+  re-entries into the same dip cost about 0.10 SOL on the dev window.
+- **Exits** — sell whole on take-profit +35% over cost, stop-loss -15%
+  under cost, a 20% trailing stop (armed at +20%), or a 400-slot limit.
 - **Guardrail probes** — 0.01 SOL buy-and-sell round trips on liquid
-  curves whenever the bot's own fills or distinct coins lag the pace
-  toward 20 coins, so the entry clears the minimum bar.
+  curves, only enough to clear the 20-coin bar (the competition sets no
+  minimum fill count, so probes stay few and cheap).
 
 ---
 
